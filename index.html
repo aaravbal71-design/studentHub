@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentHub Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0f172a;
+    color: white;
+    padding: 40px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    margin-bottom: 30px;
+}
+
+.stats {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+    flex: 1;
+}
+
+.stat h2 {
+    color: #38bdf8;
+    margin-top: 10px;
+}
+
+.task-box {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+input {
+    padding: 13px;
+    width: 75%;
+    border: none;
+    border-radius: 7px;
+    outline: none;
+}
+
+button {
+    padding: 13px 18px;
+    background: #0ea5e9;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0284c7;
+}
+
+ul {
+    list-style: none;
+    margin-top: 20px;
+}
+
+li {
+    background: #334155;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.done {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.delete {
+    background: #ef4444;
+}
+
+@media(max-width:600px) {
+    body { padding: 20px; }
+    .stats { flex-direction: column; }
+    input { width: 100%; margin-bottom: 10px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>StudentHub 🎓</h1>
+<p class="subtitle">Your personal academic productivity dashboard.</p>
+
+<div class="stats">
+    <div class="stat">
+        Total Tasks
+        <h2 id="total">0</h2>
+    </div>
+
+    <div class="stat">
+        Completed
+        <h2 id="completed">0</h2>
+    </div>
+
+    <div class="stat">
+        Remaining
+        <h2 id="remaining">0</h2>
+    </div>
+</div>
+
+<div class="task-box">
+    <h2>My Tasks</h2>
+    <br>
+
+    <input id="taskInput"
+    placeholder="Enter an assignment or task...">
+
+    <button onclick="addTask()">Add Task</button>
+
+    <ul id="taskList"></ul>
+</div>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const value = input.value.trim();
+
+    if (value === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        name: value,
+        completed: false
+    });
+
+    input.value = "";
+    saveTasks();
+    displayTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    displayTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    displayTasks();
+}
+
+function displayTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = task.name;
+
+        if (task.completed) {
+            span.classList.add("done");
+        }
+
+        span.onclick = () => toggleTask(index);
+
+        const button = document.createElement("button");
+        button.textContent = "Delete";
+        button.className = "delete";
+        button.onclick = () => deleteTask(index);
+
+        li.appendChild(span);
+        li.appendChild(button);
+        list.appendChild(li);
+    });
+
+    const completed = tasks.filter(t => t.completed).length;
+
+    document.getElementById("total").textContent = tasks.length;
+    document.getElementById("completed").textContent = completed;
+    document.getElementById("remaining").textContent =
+        tasks.length - completed;
+}
+
+displayTasks();
+</script>
+
+</body>
+</html>
